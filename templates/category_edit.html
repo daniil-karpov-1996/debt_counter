@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h2>Редактирование категории</h2>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% end %}
+
+  <form method="post" class="row">
+    <div>
+      <label>Название категории</label>
+      <input name="name" value="{{ category["name"] }}" required>
+    </div>
+
+    <div style="align-self:end;">
+      <button type="submit">Сохранить</button>
+      <a href="/admin/categories" style="margin-left:10px;">Отмена</a>
+    </div>
+  </form>
+
+  <div class="muted" style="margin-top:10px;">
+    Создана: {{ category["created_at"] }}
+  </div>
+</div>
+
+{% end %}

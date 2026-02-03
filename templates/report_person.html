@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h2>Отчет по человеку</h2>
+
+  <form method="get" class="row">
+    <div>
+      <label>Человек</label>
+      <select name="person_id">
+        <option value="">— выбери —</option>
+        {% for p in people %}
+          <option value="{{ p["id"] }}" {% if person_id and person_id == str(p["id"]) %}selected{% end %}>
+            {{ p["full_name"] }}
+          </option>
+        {% end %}
+      </select>
+    </div>
+
+    <div>
+      <label>На странице</label>
+      <select name="per_page">
+        {% for n in [50,100,200,500] %}
+          <option value="{{ n }}" {% if per_page == n %}selected{% end %}>{{ n }}</option>
+        {% end %}
+      </select>
+    </div>
+
+    <div style="align-self:end;">
+      <button type="submit">Показать</button>
+    </div>
+
+    {% if person_id %}
+      <div style="align-self:end;">
+        <a href="/admin/report/person/{{ person_id }}.xlsx">Скачать Excel</a>
+      </div>
+    {% end %}
+  </form>
+</div>
+
+{% if person_id %}
+
+<div class="card">
+  <h3>Счета{% if person_name %} — {{ person_name }}{% end %}</h3>
+  <div><strong>Текущий долг (непогашенные остатки):</strong> {{ "%.2f" % total }}</div>
+
+  {% set next_id = "desc" if sort == "id" and dir == "asc" else "asc" %}
+  {% set next_date = "desc" if sort == "date" and dir == "asc" else "asc" %}
+  {% set next_cat = "desc" if sort == "category" and dir == "asc" else "asc" %}
+  {% set next_amt = "desc" if sort == "amount" and dir == "asc" else "asc" %}
+  {% set next_paid = "desc" if sort == "paid" and dir == "asc" else "asc" %}
+  {% set next_rem = "desc" if sort == "remaining" and dir == "asc" else "asc" %}
+
+  <table>
+    <thead>
+      <tr>
+        <th><a href="/admin/report/person?person_id={{ person_id }}&sort=id&dir={{ next_id }}&page=1&per_page={{ per_page }}">ID</a></th>
+        <th><a href="/admin/report/person?person_id={{ person_id }}&sort=category&dir={{ next_cat }}&page=1&per_page={{ per_page }}">Категория</a></th>
+        <th><a href="/admin/report/person?person_id={{ person_id }}&sort=date&dir={{ next_date }}&page=1&per_page={{ per_page }}">Дата</a></th>
+        <th class="right"><a href="/admin/report/person?person_id={{ person_id }}&sort=amount&dir={{ next_amt }}&page=1&per_page={{ per_page }}">Итог</a></th>
+        <th class="right"><a href="/admin/report/person?person_id={{ person_id }}&sort=paid&dir={{ next_paid }}&page=1&per_page={{ per_page }}">Оплачено</a></th>
+        <th class="right"><a href="/admin/report/person?person_id={{ person_id }}&sort=remaining&dir={{ next_rem }}&page=1&per_page={{ per_page }}">Остаток</a></th>
+        <th>Откат</th>
+        <th>Описание</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in items %}
+        {% if r["remaining"] <= 0 %}
+          <tr class="row-paid">
+        {% else %}
+          <tr class="row-unpaid">
+        {% end %}
+          <td>{{ r["invoice_id"] }}</td>
+          <td>{{ r["category_name"] }}</td>
+          <td>{{ r["issued_at"] }}</td>
+          <td class="right">{{ "%.2f" % r["amount"] }}</td>
+          <td class="right">{{ "%.2f" % r["paid_amount"] }}</td>
+          <td class="right">{{ "%.2f" % r["remaining"] }}</td>
+          <td>{% if r["cashback5"] %}5%{% else %}-{% end %}</td>
+          <td>{{ r["description"] or "-" }}</td>
+        </tr>
+      {% end %}
+    </tbody>
+  </table>
+
+  <div class="row" style="margin-top:12px; align-items:center;">
+    <div class="muted">Страница {{ page }} / {{ pages }}</div>
+    <div style="text-align:right;">
+      {% if page > 1 %}
+        <a href="/admin/report/person?person_id={{ person_id }}&sort={{ sort }}&dir={{ dir }}&page={{ page - 1 }}&per_page={{ per_page }}">← Назад</a>
+      {% end %}
+      {% if page < pages %}
+        <span style="margin:0 10px;"></span>
+        <a href="/admin/report/person?person_id={{ person_id }}&sort={{ sort }}&dir={{ dir }}&page={{ page + 1 }}&per_page={{ per_page }}">Вперёд →</a>
+      {% end %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Пополнения</h3>
+  {% if payments and len(payments) > 0 %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Дата</th><th class="right">Сумма</th><th>Админ</th><th>Комментарий</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in payments %}
+          <tr>
+            <td>{{ p["payment_id"] }}</td>
+            <td>{{ p["created_at"] }}</td>
+            <td class="right">{{ "%.2f" % p["amount"] }}</td>
+            <td>{{ p["admin_username"] or "-" }}</td>
+            <td>{{ p["note"] or "-" }}</td>
+          </tr>
+        {% end %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="muted">Пополнений нет</div>
+  {% end %}
+</div>
+
+{% end %}
+{% end %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Категории</h2>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% end %}
+
+  <form method="post" class="row">
+    <div>
+      <label>Название</label>
+      <input name="name">
+    </div>
+    <div style="align-self:end;">
+      <button type="submit">Добавить</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Список</h3>
+  <table>
+    <thead><tr><th>ID</th><th>Название</th><th>Создана</th></tr></thead>
+    <tbody>
+      {% for c in categories %}
+        <tr>
+          <td>{{ c["id"] }}</td>
+          <td>{{ c["name"] }}</td>
+          <td>{{ c["created_at"] }}</td>
+		  <td><a href="/admin/categories/{{ c["id"] }}">Изменить</a></td>
+        </tr>
+      {% end %}
+    </tbody>
+  </table>
+</div>
+{% end %}

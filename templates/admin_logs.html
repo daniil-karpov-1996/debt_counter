@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Логи действий админов</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Дата</th>
+        <th>Админ</th>
+        <th>Действие</th>
+        <th>Сущность</th>
+        <th>Детали</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in logs %}
+        <tr>
+          <td>{{ l["id"] }}</td>
+          <td>{{ l["created_at"] }}</td>
+          <td>{{ l["username"] or "-" }}</td>
+          <td>{{ l["action"] }}</td>
+          <td>
+            {% if l["entity"] %}
+              {{ l["entity"] }}{% if l["entity_id"] %} #{{ l["entity_id"] }}{% end %}
+            {% else %}
+              -
+            {% end %}
+          </td>
+          <td>{{ l["details"] or "-" }}</td>
+        </tr>
+      {% end %}
+    </tbody>
+  </table>
+
+  <div class="pagination">
+    {% if page > 1 %}
+      <a href="/admin/logs?page={{ page - 1 }}">← Назад</a>
+    {% end %}
+
+    <span>Страница {{ page }} / {{ pages }}</span>
+
+    {% if page < pages %}
+      <a href="/admin/logs?page={{ page + 1 }}">Вперёд →</a>
+    {% end %}
+  </div>
+</div>
+{% end %}

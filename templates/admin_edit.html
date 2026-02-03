@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Редактирование админа #{{ admin["id"] }}</h2>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% end %}
+
+  <form method="post" class="row">
+    <div>
+      <label>Имя</label>
+      <input name="username" value="{{ admin["username"] }}">
+    </div>
+
+    <div>
+      <label>Новый пароль</label>
+      <input name="password" type="password">
+    </div>
+
+    <div>
+      <label>
+        <input type="checkbox" name="is_active" value="1" {% if admin["is_active"] %}checked{% end %}>
+        Активен
+      </label>
+    </div>
+
+    <div style="align-self:end;">
+      <button type="submit">Сохранить</button>
+    </div>
+  </form>
+</div>
+{% end %}

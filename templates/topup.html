@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Пополнение (FIFO погашение)</h2>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% end %}
+
+  {% if result %}
+    <div class="ok">
+      OK: payment_id={{ result["payment_id"] }},
+      погашено={{ "%.2f" % result["allocated_total"] }},
+      новый аванс={{ "%.2f" % result["new_credit_balance"] }}
+    </div>
+  {% end %}
+
+  <form method="post" class="row">
+    <div>
+      <label>Человек</label>
+      <select name="person_id">
+        {% for p in people %}
+          {% if p["credit_balance"] > 0 %}
+            <option value="{{ p["id"] }}">{{ p["full_name"] }} (аванс: {{ "%.2f" % p["credit_balance"] }})</option>
+          {% else %}
+            {% if p["total_debt"] > 0 %}
+              <option value="{{ p["id"] }}">{{ p["full_name"] }} (долг: {{ "%.2f" % p["total_debt"] }})</option>
+            {% else %}
+              <option value="{{ p["id"] }}">{{ p["full_name"] }} (аванс: 0.00)</option>
+            {% end %}
+          {% end %}
+        {% end %}
+      </select>
+    </div>
+
+    <div>
+      <label>Сумма</label>
+      <input name="amount" type="number" step="0.01" min="0">
+    </div>
+
+    <div>
+      <label>Комментарий</label>
+      <input name="note">
+    </div>
+    
+    <div>
+      <label>Дата пополнения</label>
+      <input
+        type="date"
+        name="created_at"
+        value="{{ today }}"
+        required
+      >
+    </div>
+
+
+    
+    <div style="align-self:end;">
+      <button type="submit">Пополнить</button>
+    </div>
+  </form>
+</div>
+{% end %}

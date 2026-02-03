@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h2>Люди</h2>
+
+  <form method="post" class="row">
+    <div>
+      <label>ФИО</label>
+      <input name="full_name" placeholder="Иван Иванов" required>
+    </div>
+
+    <div>
+      <label>Телефон</label>
+      <input name="phone" placeholder="+7 999 123-45-67">
+    </div>
+
+    <div style="align-self:end;">
+      <button type="submit">Добавить</button>
+    </div>
+  </form>
+</div>
+
+{% set next_dir_id = "desc" if sort == "id" and dir == "asc" else "asc" %}
+{% set next_dir_name = "desc" if sort == "name" and dir == "asc" else "asc" %}
+{% set next_dir_bal = "desc" if sort == "balance" and dir == "asc" else "asc" %}
+{% set next_dir_created = "desc" if sort == "created" and dir == "asc" else "asc" %}
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th><a href="/admin/people?sort=id&dir={{ next_dir_id }}&page=1&per_page={{ per_page }}">ID</a></th>
+        <th><a href="/admin/people?sort=name&dir={{ next_dir_name }}&page=1&per_page={{ per_page }}">ФИО</a></th>
+        <th>Телефон</th>
+        <th class="right"><a href="/admin/people?sort=balance&dir={{ next_dir_bal }}&page=1&per_page={{ per_page }}">Баланс</a></th>
+        <th><a href="/admin/people?sort=created&dir={{ next_dir_created }}&page=1&per_page={{ per_page }}">Создан</a></th>
+        <th></th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for p in people %}
+        <tr>
+          <td>{{ p["id"] }}</td>
+          <td>{{ p["full_name"] }}</td>
+          <td>{{ p["phone"] or "-" }}</td>
+
+          <td class="right">
+            {% if p["credit_balance"] > 0 %}
+              <span class="positive">+{{ "%.2f" % p["credit_balance"] }}</span>
+            {% elif p["total_debt"] > 0 %}
+              <span class="negative">-{{ "%.2f" % p["total_debt"] }}</span>
+            {% else %}
+              0.00
+            {% end %}
+          </td>
+
+          <td>{{ p["created_at"] }}</td>
+          <td><a href="/admin/people/{{ p["id"] }}">Изменить</a></td>
+        </tr>
+      {% end %}
+    </tbody>
+  </table>
+
+  <div class="row" style="margin-top:12px; align-items:center;">
+    <div class="muted">Страница {{ page }} / {{ pages }}</div>
+    <div style="text-align:right;">
+      {% if page > 1 %}
+        <a href="/admin/people?sort={{ sort }}&dir={{ dir }}&page={{ page - 1 }}&per_page={{ per_page }}">← Назад</a>
+      {% end %}
+      {% if page < pages %}
+        <span style="margin:0 10px;"></span>
+        <a href="/admin/people?sort={{ sort }}&dir={{ dir }}&page={{ page + 1 }}&per_page={{ per_page }}">Вперёд →</a>
+      {% end %}
+    </div>
+  </div>
+</div>
+
+{% end %}

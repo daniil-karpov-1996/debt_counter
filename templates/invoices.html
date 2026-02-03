@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h2>Счета</h2>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% end %}
+
+  <!-- Форма создания счета -->
+  <form method="post" class="row">
+    <div>
+      <label>Человек</label>
+      <select name="person_id" required>
+        <option value="">— выбери —</option>
+        {% for p in people %}
+          <option value="{{ p["id"] }}">{{ p["full_name"] }}</option>
+        {% end %}
+      </select>
+    </div>
+
+    <div>
+      <label>Категория</label>
+      <select name="category_id" required>
+        <option value="">— выбери —</option>
+        {% for c in categories %}
+          <option value="{{ c["id"] }}">{{ c["name"] }}</option>
+        {% end %}
+      </select>
+    </div>
+
+    <div>
+      <label>Цена</label>
+      <input name="unit_price" type="number" step="0.01" required>
+    </div>
+
+    <div>
+      <label>Количество</label>
+      <input name="quantity" type="number" step="0.01" value="1" required>
+    </div>
+
+    <div>
+      <label>Доп. услуги</label>
+      <input name="extra_services" type="number" step="0.01" value="0">
+    </div>
+
+    <div>
+      <label>Откат</label>
+      <label style="display:flex; gap:8px; align-items:center; margin-top:6px;">
+        <input type="checkbox" name="cashback5">
+        -5% только на (Цена×Кол-во), доп услуги не изменяются
+      </label>
+    </div>
+
+    <div>
+      <label>Описание</label>
+      <input name="description" placeholder="Комментарий">
+    </div>
+
+    <div>
+      <label>Дата счета</label>
+      <input
+        type="date"
+        name="issued_at"
+        value="{{ today }}"
+      >
+    </div>
+
+
+
+    <div style="align-self:end;">
+      <button type="submit">Создать</button>
+    </div>
+  </form>
+</div>
+
+{% set next_id = "desc" if sort == "id" and dir == "asc" else "asc" %}
+{% set next_date = "desc" if sort == "date" and dir == "asc" else "asc" %}
+{% set next_person = "desc" if sort == "person" and dir == "asc" else "asc" %}
+{% set next_cat = "desc" if sort == "category" and dir == "asc" else "asc" %}
+{% set next_amt = "desc" if sort == "amount" and dir == "asc" else "asc" %}
+{% set next_paid = "desc" if sort == "paid" and dir == "asc" else "asc" %}
+{% set next_rem = "desc" if sort == "remaining" and dir == "asc" else "asc" %}
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th><a href="/admin/invoices?sort=id&dir={{ next_id }}&page=1&per_page={{ per_page }}">ID</a></th>
+        <th><a href="/admin/invoices?sort=person&dir={{ next_person }}&page=1&per_page={{ per_page }}">Человек</a></th>
+        <th><a href="/admin/invoices?sort=category&dir={{ next_cat }}&page=1&per_page={{ per_page }}">Категория</a></th>
+        <th><a href="/admin/invoices?sort=date&dir={{ next_date }}&page=1&per_page={{ per_page }}">Дата</a></th>
+        <th class="right"><a href="/admin/invoices?sort=amount&dir={{ next_amt }}&page=1&per_page={{ per_page }}">Итог</a></th>
+        <th class="right"><a href="/admin/invoices?sort=paid&dir={{ next_paid }}&page=1&per_page={{ per_page }}">Оплачено</a></th>
+        <th class="right"><a href="/admin/invoices?sort=remaining&dir={{ next_rem }}&page=1&per_page={{ per_page }}">Остаток</a></th>
+        <th>Описание</th>
+        <th>Действия</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for i in invoices %}
+        {% if i["remaining"] <= 0 %}
+          <tr class="row-paid">
+        {% else %}
+          <tr class="row-unpaid">
+        {% end %}
+          <td>{{ i["invoice_id"] }}</td>
+          <td>{{ i["person_name"] }}</td>
+          <td>{{ i["category_name"] }}</td>
+          <td>{{ i["issued_at"][:10] }}</td>
+          <td class="right">{{ "%.2f" % i["amount"] }}</td>
+          <td class="right">{{ "%.2f" % i["paid_amount"] }}</td>
+          <td class="right">{{ "%.2f" % i["remaining"] }}</td>
+          <td>{{ i["description"] or "-" }}</td>
+
+          <!-- КНОПКИ -->
+          <td style="white-space:nowrap;">
+            <a href="/admin/invoices/edit/{{ i['invoice_id'] }}">Изменить</a>
+
+            <form
+              method="post"
+              action="/admin/invoices/delete/{{ i['invoice_id'] }}"
+              style="display:inline;"
+              onsubmit="return confirm('Удалить счёт и вернуть оплаченный аванс?');"
+            >
+              <button type="submit" style="margin-left:6px;">Удалить</button>
+            </form>
+          </td>
+        </tr>
+      {% end %}
+    </tbody>
+  </table>
+
+  <div class="row" style="margin-top:12px; align-items:center;">
+    <div class="muted">Страница {{ page }} / {{ pages }}</div>
+    <div style="text-align:right;">
+      {% if page > 1 %}
+        <a href="/admin/invoices?sort={{ sort }}&dir={{ dir }}&page={{ page - 1 }}&per_page={{ per_page }}">← Назад</a>
+      {% end %}
+      {% if page < pages %}
+        <span style="margin:0 10px;"></span>
+        <a href="/admin/invoices?sort={{ sort }}&dir={{ dir }}&page={{ page + 1 }}&per_page={{ per_page }}">Вперёд →</a>
+      {% end %}
+    </div>
+  </div>
+</div>
+
+{% end %}

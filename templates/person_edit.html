@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Редактирование клиента</h2>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% end %}
+
+  <form method="post" class="row">
+    <div>
+      <label>ФИО</label>
+      <input name="full_name" value="{{ person["full_name"] }}">
+    </div>
+
+    <div>
+      <label>Телефон</label>
+      <input name="phone" value="{{ person["phone"] or "" }}">
+    </div>
+
+    <div style="align-self:end;">
+      <button type="submit">Сохранить</button>
+      <a href="/admin/people" style="margin-left:10px;">Отмена</a>
+    </div>
+  </form>
+
+  <div class="muted" style="margin-top:10px;">
+    Создан: {{ person["created_at"] }}
+  </div>
+</div>
+{% end %}

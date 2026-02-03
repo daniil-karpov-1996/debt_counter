@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Профиль</h2>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% end %}
+
+  <form method="post" class="row">
+    <div>
+      <label>Имя</label>
+      <input name="username" value="{{ admin["username"] }}">
+    </div>
+
+    <div>
+      <label>Новый пароль (необязательно)</label>
+      <input name="password" type="password">
+    </div>
+
+    <div style="align-self:end;">
+      <button type="submit">Сохранить</button>
+    </div>
+  </form>
+</div>
+{% end %}

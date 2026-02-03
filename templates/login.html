@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Вход админа</h2>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% end %}
+
+  <form method="post" action="/admin/login" class="row">
+    <div>
+      <label>Логин</label>
+      <input name="username" autocomplete="username">
+    </div>
+    <div>
+      <label>Пароль</label>
+      <input name="password" type="password" autocomplete="current-password">
+    </div>
+    <div style="align-self:end;">
+      <button type="submit">Войти</button>
+    </div>
+  </form>
+</div>
+
+{% if not has_admin %}
+<div class="card">
+  <h3>Создать первого админа</h3>
+  <div class="muted">Доступно только пока админов нет в базе</div>
+  <form method="post" action="/admin/bootstrap" class="row">
+    <div>
+      <label>Логин</label>
+      <input name="username">
+    </div>
+    <div>
+      <label>Пароль</label>
+      <input name="password" type="password">
+    </div>
+    <div style="align-self:end;">
+      <button type="submit">Создать</button>
+    </div>
+  </form>
+</div>
+{% end %}
+{% end %}

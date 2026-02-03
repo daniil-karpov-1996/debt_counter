@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #111111;
+      --muted: #666666;
+      --card: #ffffff;
+      --border: #dddddd;
+      --header: #111111;
+      --headerText: #ffffff;
+
+      --rowPaid: rgba(46, 125, 50, 0.12);   /* мягкий зеленый */
+      --rowUnpaid: rgba(198, 40, 40, 0.12); /* мягкий красный */
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f1115;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --card: #141821;
+      --border: #2b3240;
+      --header: #0b0d12;
+      --headerText: #e8eaed;
+
+      --rowPaid: rgba(46, 125, 50, 0.22);
+      --rowUnpaid: rgba(198, 40, 40, 0.22);
+    }
+
+    body { font-family: Arial, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+    header { background: var(--header); color: var(--headerText); padding: 12px 16px; display:flex; gap:12px; align-items:center; flex-wrap: wrap; }
+    header a { color: var(--headerText); text-decoration:none; opacity:.9; }
+    header a:hover { opacity:1; text-decoration:underline; }
+
+    .wrap { padding: 16px; max-width: 1100px; margin: 0 auto; }
+    .card { border:1px solid var(--border); background: var(--card); border-radius:10px; padding:12px; margin-bottom:14px; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; }
+    .row > * { flex: 1; min-width: 240px; }
+
+    input, select, textarea {
+      width:100%; padding:8px; border:1px solid var(--border);
+      border-radius:8px; box-sizing: border-box;
+      background: var(--bg); color: var(--text);
+    }
+
+    button { padding:10px 14px; border:1px solid var(--border); border-radius:10px; background: var(--card); color: var(--text); cursor:pointer; }
+    button:hover { opacity:.92; }
+
+    table { width:100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid rgba(0,0,0,0.08); padding: 8px; text-align:left; }
+    html[data-theme="dark"] th, html[data-theme="dark"] td { border-bottom: 1px solid rgba(255,255,255,0.10); }
+
+    .error { color:#ff6b6b; margin: 8px 0; }
+    .ok { color:#55efc4; margin: 8px 0; }
+    .muted { color: var(--muted); }
+    .right { text-align:right; }
+	/* ===== balances (credit / debt) ===== */
+
+	.positive {
+	  color: #2e7d32;     /* спокойный зеленый */
+	  font-weight: 500;
+	}
+
+	.negative {
+	  color: #c62828;     /* спокойный красный */
+	  font-weight: 500;
+	}
+
+    .row-paid { background: var(--rowPaid); }
+    .row-unpaid { background: var(--rowUnpaid); }
+
+    .theme-btn { margin-left:auto; }
+    @media (max-width: 900px) {
+      .theme-btn { margin-left:0; }
+    }
+  </style>
+
+  <script>
+    (function() {
+      const saved = localStorage.getItem("theme");
+      if (saved === "dark" || saved === "light") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+      window.toggleTheme = function() {
+        const cur = document.documentElement.getAttribute("data-theme") || "light";
+        const next = cur === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("theme", next);
+      }
+    })();
+  </script>
+</head>
+
+<body>
+  <header>
+    <strong>Debt Admin</strong>
+
+    {% if current_user %}
+      <a href="/admin">Дашборд</a>
+      <a href="/admin/people">Люди</a>
+      <a href="/admin/categories">Категории</a>
+      <a href="/admin/invoices">Счета</a>
+      <a href="/admin/topup">Пополнение</a>
+      <a href="/admin/report/person">Отчет по человеку</a>
+      <a href="/admin/report/category">Отчет по категории</a>
+      <a href="/admin/profile">Профиль</a>
+      {% if is_superadmin %}
+       <a href="/admin/admins">Админы</a>
+      {% end %}
+      {% if is_superadmin %}
+       <a href="/admin/logs">Логи</a>
+      {% end %}
+
+      <button class="theme-btn" type="button" onclick="toggleTheme()">Тема</button>
+
+      <a href="/admin/logout">Выйти</a>
+    {% else %}
+      <span style="flex:1"></span>
+      <button class="theme-btn" type="button" onclick="toggleTheme()">Тема</button>
+      <a href="/admin/login">Вход</a>
+    {% end %}
+  </header>
+
+  <div class="wrap">
+    {% block content %}{% end %}
+  </div>
+</body>
+</html>
